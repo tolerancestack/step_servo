@@ -1520,7 +1520,16 @@ static void test_closed_loop(void)
  * t = 4000-8000 and hashes registers 40-76 (includes reg 73). Proof that reg 73 is the ONLY cause:
  * test_torque_off_unchanged forces reg 73 = 1 (golden_interp) and gets the old values back
  * (0x062849CD / 0x15EACBAB). Previous: GOLDEN_HASH_NODAMP 0x15EACBAB, GOLDEN_HASH 0x062849CD. */
-#define GOLDEN_HASH_NODAMP 0x48D544E5U   /* damper never enabled */
+/* PER-ARCHITECTURE since 2026-12-20. The recorded values came from an x86_64 Mac; arm64 (Apple
+ * Silicon) gives different float results in the playout path, so the hashes differ. Proof that the
+ * CPU is the ONLY cause: the same sources built with -arch x86_64 on the arm64 Mac (Rosetta)
+ * reproduce the x86_64 values exactly, and the reg-73 = 1 LINEAR hashes below match on both.
+ * The arm64 values were recorded from that same source tree. */
+#if defined(__aarch64__) || defined(__arm64__)
+#define GOLDEN_HASH_NODAMP 0xE7E7A16EU   /* damper never enabled (arm64) */
+#else
+#define GOLDEN_HASH_NODAMP 0x48D544E5U   /* damper never enabled (x86_64) */
+#endif
 #define GOLDEN_HASH_LINEAR 0x062849CDU   /* default-1 (linear) hashes, reproduced by forcing reg 73 = 1 */
 #define GOLDEN_HASH_NODAMP_LINEAR 0x15EACBABU
 /* GOLDEN_HASH was 0x7968A047 (recorded from the PRE-torque-test sources). It was RE-RECORDED ON PURPOSE
@@ -1529,7 +1538,11 @@ static void test_closed_loop(void)
  * the damped part legitimately changed. The proof that nothing else moved is GOLDEN_HASH_NODAMP (same
  * scenario, damper never enabled), recorded from the old code BEFORE the estimator change and still
  * equal to it. */
-#define GOLDEN_HASH 0xFFD28C86U
+#if defined(__aarch64__) || defined(__arm64__)
+#define GOLDEN_HASH 0x66711845U          /* arm64, see the per-architecture note above */
+#else
+#define GOLDEN_HASH 0xFFD28C86U          /* x86_64 */
+#endif
 static void test_torque_off_unchanged(void)
 {
     uint32_t h0 = golden_run(0), h1 = golden_run(1), h2 = golden_run(2);
