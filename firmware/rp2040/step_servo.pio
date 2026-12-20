@@ -1,0 +1,42 @@
+; step_servo.pio — PIO programs for the RP2040 target.
+
+; ---------------------------------------------------------------------------
+; stepburst: emit N evenly spaced STEP pulses per FIFO word.
+;   word bits [15:0]  = d   (delay cycles)
+;   word bits [31:16] = N-1 (step count minus one)
+; Step period = d + 12 PIO cycles (same 12-cycle overhead as the bench script
+; that was validated to 0.2% at 1/16/64 kHz). STEP high for 8 cycles.
+; Run at 25 MHz -> 320 ns high pulse (TMC2209 needs ~100 ns).
+; ---------------------------------------------------------------------------
+.program stepburst
+.wrap_target
+    pull block
+    out isr, 16          ; ISR <- delay (kept for every step of this burst)
+    out x, 16            ; X   <- count - 1
+step:
+    set pins, 1 [7]
+    set pins, 0
+    mov y, isr
+dly:
+    jmp y-- dly
+    jmp x-- step
+.wrap
+
+; ---------------------------------------------------------------------------
+; uart_tx / uart_rx: 8N1 at 8 PIO cycles per bit (pico-examples programs; the
+; same logic ran on the TMC2209 in the MicroPython bench scripts).
+; ---------------------------------------------------------------------------
+.program uart_tx
+.side_set 1 opt
+    pull       side 1 [7]
+    set x, 7   side 0 [7]
+bitloop:
+    out pins, 1
+    jmp x-- bitloop   [6]
+
+.program uart_rx
+    wait 0 pin 0
+    set x, 7 [10]
+bitloop:
+    in pins, 1
+    jmp x-- bitloop [6]

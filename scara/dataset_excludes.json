@@ -1,0 +1,6 @@
+{
+  "btpphillip/pusht-scara-150": {
+    "exclude_episodes": [0, 5, 6, 20, 21, 22, 30, 60, 61, 62, 63, 64, 70, 71, 72, 80, 81],
+    "why": "5, 6 recorded by mistake (Taylor, 2026-11-29). 60-64, 70-72, 80-81: Taylor's call, start of 2026-12-05 batches. 0, 20, 21, 22, 30: arm lagged its commands (median command-vs-pusher gap 12-23 mm vs ~1.5 mm in clean episodes; same startup lag), excluded 2026-12-05. 40 kept (mild, median 7 mm)."
+  }
+}

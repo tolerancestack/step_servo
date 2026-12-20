@@ -1,0 +1,21 @@
+{
+  "homing_offset": {
+    "shoulder": -437,
+    "elbow": -1410
+  },
+  "sign": {
+    "shoulder": 1,
+    "elbow": -1
+  },
+  "geometry": {
+    "l1": 150.0,
+    "l2": 150.0,
+    "elbow_sign": 1,
+    "r_margin": 2.0,
+    "r_min_extra": 15.0,
+    "keepout_r": 0.0,
+    "q1_min": -1.6057029118347832,
+    "q1_max": 1.6580627893946132,
+    "q2_limit": 2.548180707911721
+  }
+}

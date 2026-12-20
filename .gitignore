@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+firmware/build/
+scara/.cal_state.json
+scara/tune_runs/
+scara/ident_runs/
+scara/*.csv
